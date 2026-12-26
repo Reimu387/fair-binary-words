@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the bilingual preprint when using these results."
+type: software
+title: "Rotations, Factor Complexity and Extremal Factorizations of Fair Binary Words"
+authors:
+  - family-names: Zhang
+    given-names: Xuanming
+version: "1.0"
+date-released: "2026-12-26"
+url: "https://github.com/Reimu387/fair-binary-words"
+preferred-citation:
+  type: report
+  title: "Rotations, Factor Complexity and Extremal Factorizations of Fair Binary Words"
+  authors:
+    - family-names: Zhang
+      given-names: Xuanming
+  year: 2026
+  url: "https://github.com/Reimu387/fair-binary-words"
+

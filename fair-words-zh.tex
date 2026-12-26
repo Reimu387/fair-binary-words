@@ -1,0 +1,248 @@
+\documentclass[UTF8,zihao=-4,fontset=windows,a4paper]{ctexart}
+\usepackage[margin=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdfauthor={Xuanming Zhang},pdftitle={公平二进制词的循环移位、因子复杂度与极值分解}}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\theoremstyle{definition}
+\newtheorem{example}{例}
+\newcommand{\wt}{\nu}
+\newcommand{\fairlen}{\ell}
+\newcommand{\rev}[1]{#1^{\mathrm{rev}}}
+\newcommand{\fweps}{\varepsilon}
+\newcommand{\fwword}[1]{\texttt{#1}}
+\newcommand{\boxeq}[1]{\begin{equation}#1\end{equation}}
+\newcommand{\repo}{\url{https://github.com/Reimu387/fair-binary-words}}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=9000
+\widowpenalty=9000
+\raggedbottom
+\ctexset{section={format=\large\bfseries\raggedright},subsection={format=\normalsize\bfseries\raggedright}}
+\renewcommand{\proofname}{证明}
+\linespread{1.14}
+\title{公平二进制词的循环移位、\\因子复杂度与极值分解}
+\author{Xuanming Zhang}
+\date{\small 2026 年 12 月 26 日}
+\begin{document}
+\pagestyle{plain}
+\maketitle
+\begin{abstract}
+若一个二进制词中散布子词 $01$ 和 $10$ 的出现次数相同，则称该词为公平词。本文确定给定长度与重量时不同公平循环移位数的最大值，给出周期词含任意长公平因子的充要条件，并建立 Thue--Morse 词的公平复杂度递推式。针对 Richomme 提出的极值分解问题，记 $M(n)$ 为所有长 $n$ 的二进制词的公平长度的最大值。本文通过有限前缀搜索和带末端修正的最终周期构造，给出 $M(n)$ 的精确公式。特别地，对所有 $n\ge6$，均有 $M(n+16)=M(n)+5$。
+\end{abstract}
+\noindent\textbf{关键词}\quad 公平词，散布子词，循环移位，Thue--Morse 词，公平长度\\
+\textbf{2020 数学主题分类}\quad 68R15，05A05
+
+\section{引言}
+回文词中散布子词 $01$ 与 $10$ 的出现次数相同。某些非回文词也具有这一性质。例如，$70$ 的二进制展开 $1000110$ 与其反转词中，数字 $1$ 的位置分别为 $\{1,5,6\}$ 和 $\{2,3,7\}$，位置和都为 $12$。这个例子出自 Wiseman 的数列 \cite{oeis}。Richomme \cite[定理 5.13、5.14]{rich} 证明了位置和条件、公平性与最小二乘拟合直线斜率为零三者之间的等价性。
+
+对有限词 $x$，把 $x$ 分解为若干非空公平词所需的最少段数称为其公平长度，记作 $\ell(x)$，并约定 $\ell(\varepsilon)=0$。Ravsky \cite{rav} 确定了二进制词的最大回文分解长度。若允许使用公平的非回文段，同一个词的最优分解可能更短，因而回文情形的极值构造未必仍然有效。Richomme \cite[第 6.3 节]{rich} 提出了给定词长时最大公平长度的计算问题。本文的主要结果是定理~\ref{th:ext}，它给出该极值的精确公式及渐近斜率 $5/16$。
+
+本文以正反位置和之差作为统一的计数工具。循环移位引起的差值变化给出整除限制，而重复一个周期时差值关于重复次数的仿射关系，既能刻画长公平因子的存在性，也能把极值构造中排除任意长公平因子的任务化为有限计算。
+
+\subsection{记号与基本恒等式}
+本文将连续子串称为因子，散布子词允许所选字符不相邻。允许前导零，反转保留位数。对于二进制词 $w=w_1\cdots w_n$，记 $\nu(w)$ 为 $1$ 的个数。定义
+\begin{equation}
+D(w)=\sum_{i=1}^n(2i-n-1)w_i=\sum_{i<j}(w_j-w_i).
+\end{equation}
+右端等于散布子词 $01$ 与 $10$ 的出现次数之差，故 $w$ 公平当且仅当 $D(w)=0$。将跨越分界点的字符对单独计数，即得
+\begin{equation}\label{concat}
+D(xy)=D(x)+D(y)+|x|\nu(y)-|y|\nu(x).
+\end{equation}
+
+\section{固定重量下的公平循环移位}
+Poovanandran 等 \cite[定理 4.11]{circle} 证明长 $n$、重量为 $k$ 的二进制词的所有不同循环移位中，散布子词 $01$ 出现次数的平均值为 $k(n-k)/2$。恰好达到这个平均值的移位就是公平移位。
+\begin{theorem}
+固定 $0<k<n$。在所有恰含 $k$ 个 $1$ 的 $n$ 位串中，考察每个串的所有循环移位。相同的结果只计一次。公平结果的最大数为
+\boxeq{H(n,k)=\begin{cases}0,& n\text{ 为偶数且 }k\text{ 为奇数},\\[2pt]\gcd(n,k),&\text{其余情形}.\end{cases}}
+例如，$\fwword{01011010}$ 的公平移位有 $\fwword{01011010}$、$\fwword{01101001}$、$\fwword{10100101}$、$\fwword{10010110}$，达到 $H(8,4)=4$。
+
+\end{theorem}
+\begin{proof}
+公平要求 $2\sum i w_i=(n+1)k$，故第一种情形无解。其余情形设 $g=\gcd(n,k)$、$m=n/g$、$s=k/g$。从一个公平移位出发，把含 $a$ 个 $1$ 的前 $t$ 位移到末尾，左数位置和的变化为 $na-tk$。若结果也公平，则 $na=tk$，从而 $m\mid t$。最多只有 $g$ 个候选起点。
+
+为达到上界，把串分为 $g$ 块，每块长 $m$、含 $s$ 个 $1$。由式~\eqref{concat}，块之间的交叉项全为零。取 $A=1^s0^{m-s}$，$B=\rev{A}$，故 $D(A)=-D(B)$。
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\topsep}{1pt}
+\item 若 $g$ 为偶数，取 $A^{g/2}B^{g/2}$。它在块组成的圆环上仅有一次 $A$ 后接 $B$。
+\item 若 $g$ 为奇数，则 $m$ 必为奇数。否则因 $\gcd(m,s)=1$，$s$ 为奇数，导致 $n$ 偶、$k$ 奇。取长 $m$、含 $s$ 个 $1$ 的回文块 $C$，把 $1$ 两两对称放置，$s$ 为奇数时再放中心。若 $g=1$，取 $C$。若 $g\ge3$，取 $ABC^{g-2}$，其中 $A$ 只出现一次（按整块计）。
+\end{itemize}
+这些构造的块差值总和为零，且没有非平凡的整块旋转对称。因此从各块首位读出的 $g$ 个公平词互不相同。\end{proof}
+
+\paragraph{等号条件}
+从一个公平移位开始，每隔 $m$ 位分块。上面的位置和计算还说明，恰有 $g$ 个不同公平移位，当且仅当每块都有 $s$ 个 $1$，且任何非平凡的整块旋转都会改变这个串。事实上，若上界取到，则 $g$ 个候选起点必须全都有效。对相邻两个起点应用 $na=tk$ 即得每块的重量。
+
+\section{周期词中公平因子的存在性}
+设 $P$ 为长 $p\ge1$ 的二进制词，$P^\infty$ 为以 $P$ 为周期的单侧无限词。
+\begin{theorem}下列三个条件等价。
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\topsep}{0pt}
+\item $P^\infty$ 含有任意长的公平因子。
+\item $P$ 的某个循环移位可以写成 $uv$，其中 $u,v$ 都公平，允许一段为空。
+\item $P^\infty$ 的所有有限因子 $x$ 的 $\fairlen(x)$ 有统一上界。
+\end{enumerate}
+当条件成立时，$\fairlen(x)\le 2p-1$。否则，每个非空因子的最少段数都至少随长度线性增长。
+
+\end{theorem}
+\begin{proof}
+任取因子，从其起点读一个周期。这个周期是 $P$ 的一个循环移位，把它写成 $uv$，其中 $|u|$ 是因子长度除以 $p$ 的余数。于是因子为 $(uv)^q u$，其中 $q\ge0$。由拼接式，完整周期与末尾 $u$ 的交叉项恰好抵消，得到
+\boxeq{ D\big((uv)^q u\big)=D(u)+q\big(D(u)+D(v)\big). }
+若公平因子可以任意长，因为起点模 $p$ 和余数都只有 $p$ 种取值，必有同一对 $(u,v)$ 对应两个不同的 $q$，使右端为零。一次式的两个系数都为零，即 $D(u)=D(v)=0$。
+
+若有这样的分解，约定空段放在左边，使 $|u|<p$。所有 $(uv)^q u$ 都公平。对任意给定的因子，先从左端略过至多 $p-1$ 位到达指定起点，再从余下部分截取能容纳的最长 $(uv)^q u$。末尾还剩不足 $p$ 位。两端按单字切，中间至多一段，总共不超过 $2p-1$ 段。若连起点或 $u$ 都容不下，整个串长至多 $2p-2$，直接按单字切即可。
+
+若无此分解，对公平因子有 $D(u)+D(v)\ne0$。利用其整数性并计数不同字符组成的对，得到 \[q\le|D(u)|\le \nu(u)(|u|-\nu(u))\le\lfloor (p-1)^2/4\rfloor.\]每个公平段的长度都不超过
+\[
+ L_p=p\left\lfloor (p-1)^2/4\right\rfloor+p-1,\qquad
+ \fairlen(x)\ge\left\lceil |x|/L_p\right\rceil.
+\]
+这一情形必有 $p\ge2$。此时最少段数无界，故条件三也能推出条件二。\end{proof}
+
+\begin{example}
+取 $P=\fwword{0001101}$。它自身不公平，逐一检查六个内部切口也无法切成两段公平词。但它的循环移位 $\fwword{1000110}$ 正是 $70$ 的二进制展开，满足公平条件。重复这个移位便得到任意长的公平因子。\end{example}
+\section{Thue--Morse 词的公平复杂度}
+Richomme \cite[第 6.4 节]{rich} 定义了无限词的公平复杂度。Lejeune 等 \cite{tm} 研究散布子词计数所确定的二项等价类。本文在公平条件下按不同因子逐个计数。
+令 $\mu(0)=01,\ \mu(1)=10$，无限串 $T=\mu^\infty(0)=\fwword{0110100110010110}\cdots$。记 $P(n)$ 为 $T$ 中长度 $n$ 的不同因子数，$E(n)$ 为其中首尾相同的数量，$F(n)$ 为其中公平的数量。每个串无论出现多少次都只计一次。
+
+\begin{theorem}
+初值 $P(1),P(2),P(3)$ 依次为 $2,4,6$，$E(1)=E(2)=E(3)=2$。对 $k\ge2$，
+\[
+\begin{aligned}
+ P(2k)&=P(k)+P(k+1), &P(2k+1)&=2P(k+1),\\
+ E(2k)&=P(2k)-E(k)-E(k+1),&E(2k+1)&=2E(k+1).
+\end{aligned}
+\]
+公平因子数满足 $F(1)=F(2)=F(3)=F(4)=2$，且
+\boxeq{\begin{aligned}
+ F(2k+1)&=0 &&(k\ge2),\\
+ F(4k)&=P(k)+E(k+1) &&(k\ge2),\\
+ F(4k+2)&=E(k+1)+E(k+2) &&(k\ge1).
+\end{aligned}}
+例如 $F(6)=4$，四个串为 $\fwword{001100}$、$\fwword{110011}$、$\fwword{010010}$、$\fwword{101101}$。
+
+\end{theorem}
+\begin{proof}
+为判断对齐方式，把 $T$ 的下标从 $0$ 开始编号。每个 $\mu$ 块内两位不同，故 $T$ 没有连续三个相同的字符。长度至少 $4$ 的因子唯一确定起点的奇偶性。若有相邻相同字符，它们只能跨块。否则前四位交替，若从奇位开始，原像词中便需连续三个相同的字符，矛盾。确定对齐方式后，截断的边界块也能由一个字符唯一还原。
+
+令 $\bar a=1-a$。偶长 $2k$ 的两类串为 $\mu(v)$ 及 $\bar a\mu(v)b$，分别来自长度 $k$、$k+1$ 的原像词 $v$、$avb$。两类输出首尾相同都等价于原像词首尾不同。奇长 $2k+1$ 的两类串为 $\mu(v)b$ 及 $\bar a\mu(v)$，均来自长度 $k+1$ 的原像词，首尾是否相同保持不变。这就给出 $P,E$ 的递推。
+
+令 $\sigma(a)=1-2a,\ \Delta(v)=\sum_i\sigma(v_i)$。每个完整块贡献 $\pm1$，故 $D(\mu(v))=\Delta(v)$。两种奇长串的差值分别为 $\Delta(v)-k\sigma(b)$、$\Delta(v)-k\sigma(a)$。若差值为零，原像词的 $k+1$ 位必全相同，$k\ge2$ 时不可能。
+
+对偶长 $2m$，整块型公平当且仅当原像词中 $0,1$ 等多。跨块型的差值为
+\[
+ D(\bar a\mu(v)b)=\Delta(v)+(2m-1)(b-\bar a).
+\]
+因 $|\Delta(v)|\le m-1$，它公平当且仅当 $b=\bar a$ 且 $\Delta(v)=0$。所以当 $m=2k$ 时只需数原像词中长 $2k$、两种字符等多的串。按对齐方式计有 $P(k)+E(k+1)$ 个。其中整块型自动满足，跨块型需 $a=b$。
+
+当 $m=2k+1$ 时只需数长 $2k+2$、两种字符等多且首尾不同的原像词。再拆一次，整块型要求首尾所在块的原字符相同，跨块型也要求 $a=b$，得 $E(k+1)+E(k+2)$。初值可由 $T$ 的前 16 位与上述对齐规则直接检查。\end{proof}
+
+\section{最大公平长度}
+记 $M(n)=\max_{w\in\{0,1\}^n}\ell(w)$。本节给出精确公式，证明所需的有限检查见附录。
+\begin{theorem}[计算机辅助证明]\label{th:ext}
+对任意整数 $n$，令 $n=16q+r$，其中 $0\le r<16$，定义 $B(n)=5q+b_r$，查表取 $b_r$。
+\begin{center}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{c|rrrrrrrrrrrrrrrr}
+\toprule
+$r$ &0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\
+$b_r$&1&1&2&2&3&3&3&3&4&4&4&5&5&5&5&6\\
+\bottomrule
+\end{tabular}
+\end{center}
+\boxeq{M(n)=B(n)-\mathbf 1_{\{0,4,5\}}(n)\quad(n\ge0).}
+换言之，$M(0)=0$，$M(4)=M(5)=2$。其余各项均由表格直接给出。特别地，$M(n+16)=M(n)+5$ 对每个 $n\ge6$ 成立。比如 $M(20)=8$，一个取到最大值的串是 $\fwword{00101100101011001011}$。
+
+\end{theorem}
+\subsection{基于前缀搜索的上界}
+\begin{lemma}任意长为 $n$ 的二进制词的公平长度均不超过 $B(n)$。\end{lemma}
+\begin{proof}
+对长度作强归纳，空串显然成立。固定目标余数 $r=n\bmod16$。对所读的前 $j$ 位，记 $d_j$ 为只准用长度至多 $12$ 的公平段时的最少段数。由最后一段的位置得到
+\[
+ d_0=0,\qquad d_j=1+\min_{\substack{1\le h\le\min(j,12)\\\text{前 }j\text{ 位的末 }h\text{ 位公平}}}d_{j-h}.
+\]
+若某个非空前缀长 $j\le n$ 且 $d_j\le B(r)-B(r-j)$，便可停止检查这个前缀的所有延伸。因为 $B(r)-B(r-j)=B(n)-B(n-j)$，前 $j$ 位已能切为 $d_j$ 段，剩余 $n-j$ 位由归纳假设可切为至多 $B(n-j)$ 段。$B$ 在负整数上的定义使这个差与具体的目标长度无关。
+
+对尚未停止的每条路径，在第 $j$ 层记下末 $11$ 位和最近 $12$ 个 $d$ 值（不足则全取）。再追加一位时，所有候选后缀都在已知的 $12$ 位内，所需代价也都在上述记录中。相同状态合并，按位取反保持每段公平性，故首位只需取 $0$。在 $j\equiv r\pmod{16}$ 的各层，检查全部保留状态满足 $d_j\le B(j)$。
+
+把第 $j$ 层各个 $d$ 均减去 $5\lfloor j/16\rfloor$。同余层若归一化后的整个状态集合相同，往后的递推、剪枝和终点检查也逐层相同。具体说，$j$ 增加 $16$ 时，剪枝阈值 $B(r)-B(r-j)$ 和终点阈值 $B(j)$ 都增加 $5$。若对应代价相差 $5$，在同一后缀上取最小值再加一仍保持这个差。因而集合一旦重复，就能逐层归纳到任意远。
+
+ 对 $r=1$，第 51 层与第 35 层相同。对 $r=14$，第 52 层与第 36 层相同。其余 14 组至迟在第 25 层清空。共检查 1,687 个状态，全部通过，因而覆盖任意长度。另对 $n=0,4,5$ 直接枚举，得到表中所需的例外修正。\end{proof}
+\subsection{达到上界的构造}
+令 $V=\fwword{001011}(\fwword{00101011})^\infty$。从 $0$ 开始标记下标，$V[i:j]$ 表示第 $i$ 位至第 $j-1$ 位。取 $W_2=\fwword{01}$。其余 $n$ 先截取 $V$ 的长 $n$ 前缀，再按下表替换末尾。$r=n\bmod16$。
+\begin{center}
+\begin{tabular}{c|cccc}
+\toprule
+$r$ & $4,12$ & $5$ & $9$ & 其他\\
+\midrule
+替换规则 & 末位改为 \fwword{1} & 末两位改为 \fwword{11} & 末位改为 \fwword{0} & 保持原样\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{lemma}$W_n$ 的每个公平因子都至多长 $5$。\end{lemma}
+\begin{proof}
+设有一段长度至少为 $6$。它可写为 $V[i:k]e$，其中 $e$ 是它读到的替换部分。若读到双位替换中的第一位便停止，取 $e=\fwword{1}$。可能情形为
+\[
+ e=\fweps\ \text{时 }k\text{ 任意},\qquad
+ e\in\{\fwword{1},\fwword{11}\}\ \text{时 }k\equiv3\pmod 8,\qquad
+ e=\fwword{0}\ \text{时 }k\equiv0\pmod 8.
+\]
+由于 $V$ 从下标 $6$ 起以 $8$ 为周期，若 $i\ge14$，可将 $i,k$ 同时减去 $8$，直至 $0\le i<14$。现在固定 $i,e$ 和总长度模 $8$ 的余数。取该余数在 $6,\ldots,13$ 中的唯一代表 $h$，令 $k_0=i+h-|e|$。若 $e$ 为空，则 $k_0\ge6$。若非空，则 $k_0\ge4$ 且模 $8$ 余 $0$ 或 $3$，因此 $k_0\ge8$。
+
+设 $X=V[i:k_0]$，$Y=V[k_0:k_0+8]$。所有待查的串都是 $XY^t e$，$t\ge0$。由式~\eqref{concat}，$D(Y^t)=tD(Y)$，并且
+\boxeq{D(XY^t e)=a+tb,\quad a=D(Xe),\qquad b=D(XYe)-D(Xe).}
+脚本的 \fwword{lower()} 枚举 $14$ 种起点和 $8$ 种长度余数，再按上面限制选择 $e$。合计 $154$ 种情形，逐一验证 $ab>0$。因此对所有 $t\ge0$ 差值均非零。$W_n$ 中的每个公平段都至多长 $5$。
+
+\end{proof}
+\begin{proof}[定理~\ref{th:ext} 的证明续]
+记 $a_j$ 为 $V$ 的长 $j$ 前缀只允许使用至多 $5$ 位公平段时的最少段数。按上界证明中的递推把 $12$ 换成 $5$，可算得
+\[
+ (a_6,\ldots,a_{10})=(3,3,4,3,4),\qquad
+ (a_{22},\ldots,a_{26})=(8,8,9,8,9).
+\]
+从 $j=11$ 起，决定最后一段的五位完全处于周期部分。把终点右移 $16$ 位后，这五位不变，可选的末段长度也不变。因此由递推归纳得 $a_{j+16}=a_j+5$ 对所有 $j\ge6$ 成立。
+
+对 $n\ge12$，$W_n$ 与 $W_{n+16}$ 的前 $n-2$ 位和前 $n+14$ 位分别是 $V$ 的前缀。两处最近五个代价的下标都至少为 $6$，对应值相差 $5$。再依次读入相同的最后两位，五位窗口也逐一相同。由第一步，五位递推已给出真实最优值，所以 $\fairlen(W_{n+16})=\fairlen(W_n)+5$。直接核验 $0\le n\le27$，得 $\fairlen(W_n)=B(n)-\mathbf 1_{\{0,4,5\}}(n)$。结合上述递推和上界即得结论。\end{proof}
+
+\appendix
+\section{有限计算验证}
+所附 \texttt{verify\_fair.py} 仅使用 Python 3.9 及以上版本的标准库和整数运算。运行 \texttt{python verify\_fair.py} 可检查小长度例外、上界搜索和下界构造。
+
+\paragraph{状态转移}
+第 $j$ 层状态由末至多十一位 $s$ 和代价向量 $c=(d_j,d_{j-1},\ldots)$ 的前至多十二项组成。初始状态为 $(\varepsilon,(0))$。追加字符 $b$ 后令 $t=sb$，从零开始编号并计算
+\[
+ v=1+\min\{c_{h-1}:1\le h\le|t|,\ D(\operatorname{suffix}_h(t))=0\},
+\]
+其中 $\operatorname{suffix}_h(t)$ 表示 $t$ 的长度为 $h$ 的后缀。仅当 $v>B(r)-B(r-j-1)$ 时保留新状态，其数据为 $t$ 的末十一位与 $(v,c)$ 的前十二项，不足时全取。下表给出各组首次清空或重复的层号，重复通过完整归一化状态集合的相等性判定。
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{crrrrrrrrrrrrrrrr}
+\toprule
+余数&0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\
+层号&6&51&1&5&1&4&5&25&1&6&13&1&5&15&52&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{符号检查}
+对于十四种起点，空结尾各对应八个长度余数，三种非空结尾各对应一个长度余数，共 $14(8+3)=154$ 种情形。由式~\eqref{concat}，系数还可直接写为
+\[
+ b=D(Y)+|X|\nu(Y)-|Y|\nu(X)+|Y|\nu(e)-|e|\nu(Y).
+\]
+所有情形中 $ab$ 的最小值为 $2$。
+
+\paragraph{附加检查}
+加上 \texttt{--examples} 参数可直接枚举至 $17$ 位的循环移位极值，检验周期长至 $8$、$0\le q\le5$ 的拼接恒等式，并在 Thue--Morse 词前 $4096$ 位中核对长度至 $96$ 的因子计数。前三个定理的证明不依赖这些检查。
+
+\section*{声明}
+\noindent\textbf{人工智能工具的使用}\quad Xuanming Zhang 选定起始问题并指导探索。OpenAI ChatGPT（Codex）提出拓展问题、推导证明、编写并运行验证程序、检索文献及撰写两种语言的稿件。
+
+\noindent\textbf{材料与许可}\quad 本预印本未经同行评审。正文与排版源文件采用 \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} 许可，Python 程序采用 MIT 许可。源文件和验证输出见 \repo。
+
+\begin{thebibliography}{9}
+\bibitem{rich} G. Richomme. On some 2-binomial coefficients of binary words: geometrical interpretation, partitions of integers, and fair words. \emph{Theoretical Computer Science} \textbf{1066} (2026), 115732. \href{https://doi.org/10.1016/j.tcs.2025.115732}{doi:10.1016/j.tcs.2025.115732}.
+\bibitem{circle} G. Poovanandran, J. Simpson and W. C. Teh. Counting subwords in circular words and their Parikh matrices. \href{https://arxiv.org/abs/2110.14858}{arXiv:2110.14858} (2021).
+\bibitem{tm} M. Lejeune, J. Leroy and M. Rigo. Computing the $k$-binomial complexity of the Thue--Morse word. \href{https://arxiv.org/abs/1812.07330}{arXiv:1812.07330} (2018).
+\bibitem{rav} A. Ravsky. On the palindromic decomposition of binary words. \href{https://arxiv.org/abs/1004.1278}{arXiv:1004.1278} (2010).
+\bibitem{oeis} G. Wiseman. A359402. \emph{The On-Line Encyclopedia of Integer Sequences} (2023). \url{https://oeis.org/A359402}.
+\end{thebibliography}
+\end{document}
+
+

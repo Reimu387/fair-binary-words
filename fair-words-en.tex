@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdfauthor={Xuanming Zhang},pdftitle={Rotations, Factor Complexity and Extremal Factorizations of Fair Binary Words}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newcommand{\wt}{\nu}
+\newcommand{\fairlen}{\ell}
+\newcommand{\rev}[1]{#1^{\mathrm{rev}}}
+\newcommand{\fweps}{\varepsilon}
+\newcommand{\fwword}[1]{\texttt{#1}}
+\newcommand{\boxeq}[1]{\begin{equation}#1\end{equation}}
+\newcommand{\repo}{\url{https://github.com/Reimu387/fair-binary-words}}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=9000
+\widowpenalty=9000
+\raggedbottom
+\linespread{1.08}
+\title{Rotations, Factor Complexity and Extremal\\ Factorizations of Fair Binary Words}
+\author{Xuanming Zhang}
+\date{\small 26 December 2026}
+\begin{document}
+\pagestyle{plain}
+\maketitle
+\begin{abstract}
+A binary word is fair if it contains the same number of scattered occurrences of $01$ and $10$. We determine the maximum number of distinct fair rotations at fixed length and weight, characterize periodic words with arbitrarily long fair factors, and give recurrences for the number of distinct fair factors of the Thue--Morse word. For the extremal factorization problem posed by Richomme, let $M(n)$ be the maximum, over binary words of length $n$, of the minimum number of fair pieces. We give a computer-assisted proof of the exact formula for $M(n)$. In particular, $M(n+16)=M(n)+5$ for every $n\ge6$. The upper bound uses a finite prefix search. An eventually periodic construction with a bounded terminal correction attains the bound.
+\end{abstract}
+\noindent\textbf{Keywords.} Fair words, scattered subwords, cyclic shifts, Thue--Morse word, fair length.\\
+\textbf{2020 Mathematics Subject Classification.} 68R15, 05A05.
+
+\section{Introduction}
+Every palindrome has equally many scattered occurrences of $01$ and $10$, but this symmetry of counts persists for some nonpalindromes. For example, the ones of $1000110$ occupy positions $1,5,6$, while the ones in its reversal occupy $2,3,7$. Both sums are $12$. This example is the binary expansion of $70$ in Wiseman's sequence \cite{oeis}. Richomme \cite[Theorems 5.13 and 5.14]{rich} relates this position condition to fairness and least-squares fitting.
+
+The distinction between fairness and palindromicity matters when a word is cut into pieces. Ravsky \cite{rav} determines the worst possible number of palindromic pieces in an optimal factorization. Allowing all fair factors can shorten a factorization. In particular, an extremal construction for palindromes need not work for fairness. Richomme \cite[Section 6.3]{rich} asks for the corresponding maximum for fair pieces. Our main result, Theorem~\ref{th:ext}, gives the exact maximum with asymptotic slope $5/16$.
+
+A common statistic governs the three related problems and the extremal construction. Its change under rotation gives a divisibility obstruction, and its dependence on the number of repeated periods is affine. The latter identity also reduces the exclusion of long fair factors in the extremal words to a finite calculation.
+
+\subsection{Notation}
+A factor is contiguous. For $w=w_1\cdots w_n$ let $\nu(w)$ count its ones. Write
+\[
+D(w)=\sum_{i=1}^n(2i-n-1)w_i=\sum_{i<j}(w_j-w_i).
+\]
+Thus $w$ is fair precisely when $D(w)=0$, including the empty word. This is the fixed-length analogue of OEIS A359402 \cite{oeis}. Counting pairs across a cut gives
+\begin{equation}
+\label{concat}D(xy)=D(x)+D(y)+|x|\nu(y)-|y|\nu(x).
+\end{equation}
+We allow leading zeros and take reversal without deleting any letters. For a finite word $x$, let $\ell(x)$ be the minimum number of nonempty fair factors whose concatenation is $x$, with $\ell(\varepsilon)=0$. Single letters are fair, so $\ell(x)\le |x|$.
+
+\section{Fair rotations at fixed weight}
+The mean number of scattered $01$ pairs over the rotations of a word of weight $k$ and length $n$ is $k(n-k)/2$ \cite[Theorem 4.11]{circle}. Since the numbers of $01$ and $10$ pairs sum to $k(n-k)$, the fair rotations are exactly those attaining the mean. We count distinct rotations, with repetitions identified.
+
+\begin{theorem} Fix $0<k<n$. The largest number of distinct fair rotations of a word of length $n$ and weight $k$ is zero if $n$ is even and $k$ odd. In all other cases it is $\gcd(n,k)$.
+
+\end{theorem}
+\begin{proof} Fairness requires twice the sum of the positions of the ones to equal $(n+1)k$, proving the parity obstruction. Set $g=\gcd(n,k)$, $m=n/g$ and $s=k/g$. Starting at any fair rotation, moving a prefix of length $t$ and weight $a$ to the end changes the position sum by $na-tk$. Another fair rotation requires $m\mid t$, leaving at most $g$ starts.
+
+Use $g$ blocks of length $m$ and weight $s$. Cross terms vanish in (1). Put $A=1^s0^{m-s}$ and let $B$ be its reversal. For even $g$, take $A^{g/2}B^{g/2}$. The unique cyclic transition from block $A$ to block $B$ prevents any nontrivial block symmetry. For odd $g$, $m$ must be odd, since otherwise $s$ is odd and the parity obstruction applies. Choose a palindrome $C$ of length $m$ and weight $s$ by placing ones in symmetric pairs and using the center if needed. Take $C$ for $g=1$ and $ABC^{g-2}$ otherwise. In the latter word $A$ occurs just once as a block. Since $D(A)+D(B)=0$ and $C$ is fair when used, all $g$ block starts in each construction give distinct fair words.\end{proof}
+
+
+\section{A dichotomy for periodic words}
+\begin{theorem} For a word $P$ of length $p>0$, the following conditions are equivalent.
+\begin{enumerate}
+\item $P^\infty$ contains arbitrarily long fair factors.
+\item Some rotation of $P$ is $uv$ with both $u$ and $v$ fair. One may be empty.
+\item The fair lengths of all finite factors of $P^\infty$ are uniformly bounded.
+\end{enumerate}
+If these conditions hold, $\ell(x)\le 2p-1$ for every factor. Otherwise, for every nonempty factor,
+\[
+ \ell(x)\ \ge\ \left\lceil\frac{|x|}{p\lfloor(p-1)^2/4\rfloor+p-1}\right\rceil .
+\]
+\end{theorem}
+\begin{proof} For a factor starting at a given phase, let $uv$ be the period starting there, with $|u|$ the remainder of the factor length modulo $p$. The factor is $(uv)^q u$. Applying (1) twice gives
+\begin{equation}
+ D((uv)^q u)=D(u)+q\big(D(u)+D(v)\big).
+\end{equation}
+Indeed $D((uv)^q)=qD(uv)$ and the final $u$ cancels the cross term in $qD(uv)$. There are at most $p^2$ choices of phase and remainder. Arbitrarily long fair factors give two distinct zeros in $q$ for the same affine expression. Both coefficients vanish and $u,v$ are fair.
+
+Conversely choose a rotation as in the second condition, putting any empty component first, so $|u|<p$. Equation (2) makes all $(uv)^q u$ fair. In any given factor, skip at most $p-1$ letters to reach the chosen phase, then take the longest such central block that fits. Fewer than $p$ letters remain. Taking individual letters at the two ends and at most one middle piece proves the bound. If even the starting phase or $u$ cannot be accommodated, the length is at most $2p-2$.
+
+If no such rotation exists, for a fair factor the coefficient $D(u)+D(v)$ in (2) cannot be zero, since that would force $D(u)=D(v)=0$. It is integral, hence
+\[
+ q\le |D(u)|\le\nu(u)(|u|-\nu(u))\le\lfloor(p-1)^2/4\rfloor.
+\]
+Every fair piece therefore has length at most $p\lfloor(p-1)^2/4\rfloor+p-1$. Here $p\ge2$, and the lower bound on $\ell(x)$ follows. This rules out uniform boundedness and completes the proof.\end{proof}
+
+\begin{example} The period \texttt{0001101} is unfair and none of its six internal cuts gives two fair words. Its rotation \texttt{1000110}, the binary expansion of $70$, is fair. Every positive power of this rotation is a fair factor. Testing only the displayed phase of the period would miss this example.\end{example}
+
+
+\section{Fair complexity of the Thue--Morse word}
+Let $\mu(0)=01$, $\mu(1)=10$, and $T=\mu^\infty(0)=0110100110010110\cdots$. Write $P(n)$ for the number of distinct length-$n$ factors of $T$, $E(n)$ for the number with equal endpoints, and $F(n)$ for the number that are fair. Each word contributes once, regardless of its frequency. This is the fair complexity in \cite[Section 6.4]{rich}. Counting equivalence classes under scattered-subword statistics is another related problem \cite{tm}.
+
+\begin{theorem} The initial values are $(P(1),P(2),P(3))=(2,4,6)$ and $E(1)=E(2)=E(3)=2$. For $k\ge2$,
+\[
+\begin{aligned}
+ P(2k)&=P(k)+P(k+1),& P(2k+1)&=2P(k+1),\\
+ E(2k)&=P(2k)-E(k)-E(k+1),& E(2k+1)&=2E(k+1).
+\end{aligned}
+\]
+Then $F(1)=F(2)=F(3)=F(4)=2$ and
+\[
+{\begin{aligned}
+ F(2k+1)&=0 &&(k\ge2),\\
+ F(4k)&=P(k)+E(k+1) &&(k\ge2),\\
+ F(4k+2)&=E(k+1)+E(k+2) &&(k\ge1).
+\end{aligned}}
+\]
+\end{theorem}
+\begin{proof} Index $T$ from zero. No three consecutive letters agree, since each length-three factor contains a complete $\mu$-block. A factor of length at least four determines the parity of its starting index. Equal neighbors must straddle a block boundary. If its first four letters alternate, an odd start would require three identical preimage letters. With the parity fixed, even a partially visible boundary block determines its preimage letter uniquely.
+
+Write $\bar a=1-a$. The two alignments of a length-$2k$ word are $\mu(v)$ and $\bar a\mu(v)b$, with preimages $v$ and $avb$ of lengths $k$ and $k+1$. In both cases the output endpoints agree exactly when the preimage endpoints differ. For length $2k+1$, the forms $\mu(v)b$ and $\bar a\mu(v)$ come from $vb$ and $av$ and preserve endpoint equality. This proves the recurrences for $P,E$.
+
+Let $\sigma(a)=1-2a$ and $\Delta(v)=\sum_i\sigma(v_i)$. By (1), $D(\mu(v))=\Delta(v)$. The two odd-length forms have differences $\Delta(v)-k\sigma(b)$ and $\Delta(v)-k\sigma(a)$. Vanishing forces all $k+1$ preimage letters to agree, impossible when $k\ge2$.
+
+For length $2m$, the aligned form is fair precisely if its preimage has equally many zeros and ones. The other form satisfies
+\[
+D(\bar a\mu(v)b)=\Delta(v)+(2m-1)(b-\bar a).
+\]
+Since $|\Delta(v)|\le m-1$, fairness is equivalent to the conjunction of $b=\bar a$ and $\Delta(v)=0$. For even $m=2k$ only the aligned form can work. We count preimages of length $2k$ with equal letter counts. At the next scale every aligned word qualifies, and a misaligned one qualifies when $a=b$, giving $P(k)+E(k+1)$. For odd $m=2k+1$ only the misaligned form can work. Its preimage has length $2k+2$, equal letter counts and opposite endpoints. At the next scale both alignments require equal preimage endpoints, giving $E(k+1)+E(k+2)$. The initial values follow by listing the factors up to length four using the same block constraints.\end{proof}
+
+
+\section{Maximum fair length}
+We first give the formula and then prove the two bounds separately. The verification of finite cases is specified in Appendix~\ref{app}.
+\begin{theorem}[Computer-assisted]\label{th:ext} Define $B(16q+r)=5q+b_r$ for all integers $q$ and $0\le r<16$ by
+\begin{center}
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{c|rrrrrrrrrrrrrrrr}
+\toprule
+$r$&0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\
+$b_r$&1&1&2&2&3&3&3&3&4&4&4&5&5&5&5&6\\
+\bottomrule
+\end{tabular}
+\end{center}
+For every $n\ge0$,
+\[
+{M(n):=\max_{w\in\{0,1\}^n}\ell(w)=B(n)-\mathbf 1_{\{0,4,5\}}(n).}
+\]
+In particular $M(n+16)=M(n)+5$ for $n\ge6$ and $M(n)/n\to5/16$.
+
+\end{theorem}
+\subsection{Upper bound by a finite prefix search}
+\begin{lemma}Every binary word of length $n$ has fair length at most $B(n)$.\end{lemma}
+\begin{proof}
+We prove $M(n)\le B(n)$ by strong induction. The empty word satisfies the bound. Fix $r=n\bmod16$. For the length-$j$ prefix of a word let $d_j$ be its minimum number of fair pieces when each piece has length at most $12$. The restriction is used solely to exhibit a factorization. Set $d_0=0$ and
+\[
+d_j=1+\min\{d_{j-h}:1\le h\le\min(j,12),\ \text{the last }h\text{ letters of the prefix are fair}\}.
+\]
+If a nonempty prefix satisfies
+\[
+ d_j\le B(r)-B(r-j)=B(n)-B(n-j),
+\]
+discard that branch. For any continuation to length $n$, factor the remaining $n-j$ letters using the induction hypothesis. Allowing negative inputs in $B$ makes this test independent of the chosen target in the residue class.
+
+For surviving prefixes keep the last eleven bits and the last twelve costs, most recent first, or all available data for shorter prefixes. These determine the next cost on appending either bit. Merge equal states. Complementation preserves fairness, so only initial bit zero is needed. At every layer $j\equiv r\bmod16$ check that each surviving state has $d_j\le B(j)$.
+
+Normalize each stored cost at layer $j$ by subtracting $5\lfloor j/16\rfloor$. At layers $j$ and $j+16$ both the discard threshold and the terminal bound differ by five. Taking minima and adding one respects this translation. Thus equality of the entire normalized state sets at two such positive layers proves all later checks repeat.
+
+The function \texttt{upper} in the certificate checks 1,687 state occurrences. For $r=1$ layers 35 and 51 agree after normalization, and for $r=14$ layers 36 and 52 agree. The other fourteen searches empty by layer 25. This completes the induction.\end{proof} Direct enumeration at $n=0,4,5$ sharpens the bound to the claimed exceptional values.
+
+
+\subsection{A matching construction}
+Write $V=\texttt{001011}(\texttt{00101011})^\infty$ and use zero-based half-open intervals $V[i:k]$. Put $W_2=\texttt{01}$. Otherwise obtain $W_n$ from the length-$n$ prefix of $V$ by replacing its last $|e|$ letters with $e$, where
+\[
+\begin{array}{c|cccc}
+ n\bmod16 & 4,12 & 5 &9&\text{other}\\ \hline
+ e &\texttt{1}&\texttt{11}&\texttt{0}&\varepsilon
+\end{array}
+\]
+For example $W_{20}=\texttt{00101100101011001011}$ has fair length eight.
+
+\begin{lemma}No fair factor of $W_n$ has length at least six.\end{lemma}
+\begin{proof}
+Any factor of such length has form $V[i:k]e'$ where $e'$ is the portion of the replacement reached by the factor, possibly empty. If $e'$ is \texttt{1} or \texttt{11}, then $k\equiv3\bmod8$. If it is \texttt{0}, then $k\equiv0\bmod8$. This includes stopping after the first letter of \texttt{11}.
+
+If $i\ge14$, decrease both indices by eight until $i<14$, using periodicity from index six. Fix $i$, $e'$ and the length modulo eight. Let $h$ be the representative in $\{6,\ldots,13\}$ and set $k_0=i+h-|e'|$. For empty $e'$ this is at least six. Otherwise $k_0\ge4$ and its residue is zero or three, so $k_0\ge8$. Put $X=V[i:k_0]$ and $Y=V[k_0:k_0+8]$. Every candidate is $XY^t e'$ with $t\ge0$. By (1),
+\[
+ D(XY^t e')=a+tb,\quad a=D(Xe'),\quad b=D(XYe')-D(Xe').
+\]
+Indeed $D(Y^t)=tD(Y)$ and each remaining cross term is affine in $t$. The function \texttt{lower} checks $ab>0$ for all 154 admissible triples $(i,h,e')$. Thus no candidate is fair.\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:ext}] Let $a_j$ denote the restricted prefix costs of $V$ with cap five. The recurrence gives
+\[
+(a_6,\ldots,a_{10})=(3,3,4,3,4),\qquad (a_{22},\ldots,a_{26})=(8,8,9,8,9).
+\]
+From $j=11$ onward the final five letters lie entirely in the periodic part and do not change on translating by sixteen. The recurrence therefore gives $a_{j+16}=a_j+5$ for every $j\ge6$.
+
+For $n\ge12$, consider $W_n$ and $W_{n+16}$ before reading their last two letters. Their prefixes of lengths $n-2$ and $n+14$ are prefixes of $V$. The five most recent costs have indices at least six and differ pairwise by five under translation. Reading the same final two letters preserves this difference because the corresponding windows agree. The cap is exact by the preceding claim. Hence $\ell(W_{n+16})=\ell(W_n)+5$. The certificate computes unrestricted $\ell(W_n)$ for $0\le n\le27$, verifying the base cases for all residues. This proves the matching lower bound.\end{proof}
+
+
+\appendix
+\section{Finite verification}\label{app}
+The two language editions present the same results. All code, typesetting sources and the output of the certificate are available at \repo.
+
+\paragraph{Required checks.}
+Run \texttt{python verify\_fair.py} with Python 3.9 or later. The program uses integer arithmetic and the standard library. For Theorem 4 it checks the initial exceptions, the upper-bound search and the lower-bound construction. It compares complete state sets for equality. Failure to close the search triggers an error. The following table gives the first empty or repeated layer of each search.
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c|rrrrrrrrrrrrrrrr}
+\toprule
+Residue&0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\
+Layer&6&51&1&5&1&4&5&25&1&6&13&1&5&15&52&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Additional checks.}
+The command \texttt{python verify\_fair.py --examples} also counts scattered pairs directly. It checks rotation maxima through length 17, the period identity for periods through length 8 and $0\le q\le5$, and the three recurrences against factors of length at most 96 in the first 4,096 letters of the Thue--Morse word. Theorems 1--3 have proofs independent of these examples.
+
+
+\paragraph{State transition.}
+A state at depth $j$ consists of a suffix $s$ and a cost vector $c=(d_j,d_{j-1},\ldots)$ truncated to twelve entries. For each appended bit $b$, put $t=sb$ and compute
+\[
+ v=1+\min\{c_{h-1}:1\le h\le |t|,\ D(\operatorname{suffix}_h(t))=0\},
+\]
+using zero-based indices. If $v>B(r)-B(r-j-1)$, retain the last eleven letters of $t$ (or all if shorter) and the first twelve entries of $(v,c)$, again retaining all available entries. The initial state is $(\varepsilon,(0))$. The empty state set is absorbing. The finite comparison uses the layer residue and the entire set of normalized states.
+
+\paragraph{Sign check.}
+For each of the fourteen starts, the unrestricted empty ending contributes eight cases. Each of the three nonempty endings fixes one length residue. This gives $14(8+3)=154$ tests. An equivalent check uses the coefficient
+\[
+ b=D(Y)+|X|\nu(Y)-|Y|\nu(X)+|Y|\nu(e')-|e'|\nu(Y).
+\]
+The minimum of $ab$ over the tests is $2$.
+
+\section*{Declarations}
+\noindent\textbf{Use of AI.} Xuanming Zhang selected the starting problem and directed the investigation. OpenAI ChatGPT (Codex) proposed the extensions, developed the arguments, generated and ran the verification code, searched the literature and drafted both language editions.
+
+\smallskip\noindent\textbf{Availability and license.} This preprint has not been peer reviewed. The manuscript and its sources are licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The Python code is released under the MIT License. Source files and verification output are available at \repo.
+
+\begin{thebibliography}{9}
+\bibitem{rich} G. Richomme. On some 2-binomial coefficients of binary words: geometrical interpretation, partitions of integers, and fair words. \emph{Theoretical Computer Science} \textbf{1066} (2026), 115732. \href{https://doi.org/10.1016/j.tcs.2025.115732}{doi:10.1016/j.tcs.2025.115732}.
+\bibitem{circle} G. Poovanandran, J. Simpson and W. C. Teh. Counting subwords in circular words and their Parikh matrices. \href{https://arxiv.org/abs/2110.14858}{arXiv:2110.14858} (2021).
+\bibitem{tm} M. Lejeune, J. Leroy and M. Rigo. Computing the $k$-binomial complexity of the Thue--Morse word. \href{https://arxiv.org/abs/1812.07330}{arXiv:1812.07330} (2018).
+\bibitem{rav} A. Ravsky. On the palindromic decomposition of binary words. \href{https://arxiv.org/abs/1004.1278}{arXiv:1004.1278} (2010).
+\bibitem{oeis} G. Wiseman. A359402. \emph{The On-Line Encyclopedia of Integer Sequences} (2023). \url{https://oeis.org/A359402}.
+\end{thebibliography}
+\end{document}
+
